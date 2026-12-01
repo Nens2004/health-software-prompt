@@ -162,7 +162,7 @@ This demonstrates a stable digest for the example, not a suitable anonymisation 
 
 ## Disclosure log
 - ChatGPT assisted with review structure, drafting explanations, code suggestions and test-case planning.
-- Local tests were executed for the Python age calculation, synthetic DataFrame column-removal example, Node.js timezone equivalence and illustrative SHA-256 digest, as described above.
+- Local tests were executed for the Python age calculation, Node.js timezone equivalence and illustrative SHA-256 digest, as described above. The Pair 2 synthetic DataFrame example is illustrative and execution has not been confirmed.
 - No real patient data, credentials or production environment were used. No live Nginx configuration or upload test was performed.
 - The reviewer should independently verify the code, assumptions, policy requirements and results before relying on them in a real health-software system.
 
