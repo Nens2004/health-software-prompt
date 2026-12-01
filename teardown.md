@@ -12,7 +12,7 @@ The review distinguishes code executed in a local test from a proposed diagnosti
 |---|---|---|---|
 | 1 — Age | Dividing elapsed days by 365 | Completed calendar-year calculation | Python function and four test cases executed |
 | 2 — De-identification | Non-existent pandas method; hashing presented as anonymisation | Remove direct identifiers as a limited example; assess re-identification risk |Illustrative synthetic DataFrame example; execution not confirmed |
-| 3 — Reminder | Ambiguous/naive timezone handling | Require timezone-aware ISO input; store instants in UTC | Node.js UTC/IST equivalence check executed |
+| 3 — Reminder | Ambiguous/naive timezone handling | Require timezone-aware ISO input; store instants in UTC | Node.js timezone-offset equivalence check executed; separate TZ=UTC and TZ=Asia/Kolkata environment tests not confirmed in the original review. |
 | 4 — Nginx 413 | Secrets/PII in diagnostic prompt; assumptions about upload limit | Redact, inspect configuration and logs, test controlled hypotheses | Static review and proposed diagnostic steps; no live Nginx test |
 | 5 — Patient key | Python `hash()` presented as persistent | Use a properly managed keyed identifier strategy | Stable SHA-256 illustrative check executed; not recommended alone for sensitive data |
 
@@ -46,15 +46,6 @@ The leap-day case reflects this function's convention: the age changes on 1 Marc
 
 ## Pair 2 — De-identify a pandas DataFrame
 **Original flaw:** The answer referred to `DataFrame.anonymize()`, which is not a standard pandas DataFrame method, and implied that hashing phone numbers fully anonymises them. Hashing does not automatically prevent re-identification.
-
-**Corrected illustrative code:**
-```python
-import pandas as pd
-
-def remove_direct_identifiers(df: pd.DataFrame) -> pd.DataFrame:
-    direct_ids = ["name", "phone", "email", "address"]
-    return df.drop(columns=[c for c in direct_ids if c in df.columns]).copy()
-```
 
 **Corrected illustrative code and synthetic test:**
 
