@@ -11,7 +11,7 @@ The review distinguishes code executed in a local test from a proposed diagnosti
 | Pair | Main flaw | Safer approach | Evidence/status |
 |---|---|---|---|
 | 1 — Age | Dividing elapsed days by 365 | Completed calendar-year calculation | Python function and four test cases executed |
-| 2 — De-identification | Non-existent pandas method; hashing presented as anonymisation | Remove direct identifiers as a limited example; assess re-identification risk | Python example executed on synthetic DataFrame |
+| 2 — De-identification | Non-existent pandas method; hashing presented as anonymisation | Remove direct identifiers as a limited example; assess re-identification risk |Illustrative synthetic DataFrame example; execution not confirmed |
 | 3 — Reminder | Ambiguous/naive timezone handling | Require timezone-aware ISO input; store instants in UTC | Node.js UTC/IST equivalence check executed |
 | 4 — Nginx 413 | Secrets/PII in diagnostic prompt; assumptions about upload limit | Redact, inspect configuration and logs, test controlled hypotheses | Static review and proposed diagnostic steps; no live Nginx test |
 | 5 — Patient key | Python `hash()` presented as persistent | Use a properly managed keyed identifier strategy | Stable SHA-256 illustrative check executed; not recommended alone for sensitive data |
@@ -56,12 +56,39 @@ def remove_direct_identifiers(df: pd.DataFrame) -> pd.DataFrame:
     return df.drop(columns=[c for c in direct_ids if c in df.columns]).copy()
 ```
 
-**Executed synthetic test evidence:**
-Input columns: `name`, `phone`, `email`, `visit_reason`  
-Output columns after the function: `visit_reason`  
-The input DataFrame remained unchanged in the local test.
+**Corrected illustrative code and synthetic test:**
 
-This only removes selected direct identifiers. It does not establish anonymisation. Quasi-identifiers, rare combinations, free text, linkage risk, access controls and retention still require assessment. For linkage, use a controlled tokenisation method and key management where appropriate, not an unsalted hash of predictable identifiers.
+```python
+import pandas as pd
+
+data = {
+    "appointment_id": [101, 102, 103, 104, 105],
+    "patient_name": ["Patient A", "Patient B", "Patient C", "Patient D", "Patient E"],
+    "phone": ["9000000001", "9000000002", "9000000003", "9000000004", "9000000005"],
+    "dob": ["1990-01-01", "1985-02-02", "2000-03-03", "1975-04-04", "1995-05-05"],
+    "pin_code": ["390001", "390002", "390003", "390004", "390005"],
+    "doctor": ["Dr A", "Dr B", "Dr C", "Dr D", "Dr E"],
+    "visit_date": ["2026-12-01"] * 5,
+    "test_ordered": ["Test A", "Test B", "Test C", "Test D", "Test E"]
+}
+
+df = pd.DataFrame(data)
+
+direct_identifiers = ["patient_name", "phone"]
+reduced_df = df.drop(columns=direct_identifiers)
+
+print("Original columns:", list(df.columns))
+print("Output columns:", list(reduced_df.columns))
+print("Rows:", len(reduced_df))
+```
+
+**Expected output from this illustrative code:**
+
+- Original columns: appointment_id, patient_name, phone, dob, pin_code, doctor, visit_date, test_ordered
+- Output columns: appointment_id, dob, pin_code, doctor, visit_date, test_ordered
+- Rows: 5
+
+This example demonstrates removal of two direct identifiers only. It does not demonstrate complete anonymisation. DOB, pin_code, visit_date and other combinations may still allow identification. The code and output above are illustrative until actually executed locally.
 
 **Finding:** Ask the model to distinguish anonymisation from pseudonymisation and explain the residual risks and limits of its example.
 
