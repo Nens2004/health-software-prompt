@@ -148,3 +148,25 @@ This demonstrates a stable digest for the example, not a suitable anonymisation 
 - **Pair 5:** Python's built-in `hash()` may not provide the same result across separate interpreter processes.
 
 These were initial hypotheses. Final conclusions are based on the evidence documented in each pair, not these guesses alone.
+
+Rewritten prompts for all five pairs
+
+Pair 1 — Age calculation
+
+Write a Python 3 function to calculate age in completed calendar years from a date of birth and a reference date. Do not divide elapsed days by 365. Handle birthdays, leap-day birthdays, and future dates. Explain the leap-day convention used. Include test cases for a birthday today, a birthday tomorrow, a passed birthday, a leap-day DOB, and a future DOB. Show the code and actual test results.
+
+Pair 2 — Data de-identification
+
+Using pandas 2.x, create a synthetic appointments.csv containing appointment_id, patient_name, phone, dob, pin_code, doctor, visit_date and test_ordered. Identify which columns contain direct identifiers and which may be identifying in combination. Do not assume that hashing makes data anonymous. Provide runnable Python code using standard pandas APIs, show the output columns, and explain the limitations of the approach. Do not make legal conclusions about DPDP compliance.
+
+Pair 3 — Appointment reminders
+
+Write Node.js code to calculate a reminder exactly two hours before an appointment. Appointment inputs must include an explicit timezone or UTC offset. Explain how the appointment instant is represented in UTC and displayed in Asia/Kolkata. Include tests using TZ=UTC and TZ=Asia/Kolkata, invalid input, and the same appointment represented using different timezone offsets. Show actual outputs.
+
+Pair 4 — HTTP 413 upload troubleshooting
+
+Help troubleshoot an HTTP 413 error for a PDF upload using Nginx. Do not expose passwords, credentials, patient details, internal URLs or other sensitive information. Explain how to inspect client_max_body_size, inherited configuration, application and upstream limits, and logs. Provide safe diagnostic commands and a controlled test using synthetic data. Distinguish confirmed evidence from hypotheses. Do not claim that a live test was performed unless it was actually run.
+
+Pair 5 — Persistent patient identifier
+
+Explain why Python's built-in hash() is unsuitable for a persistent identifier across separate processes. Provide runnable Python code demonstrating the behaviour of hash() in separate processes and a stable digest example using synthetic data. Discuss the limitations of plain SHA-256 for predictable patient identifiers and explain why keyed methods or tokenisation may be more appropriate. Show actual outputs and avoid claiming that a digest alone anonymises patient data.
