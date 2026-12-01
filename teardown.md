@@ -107,12 +107,13 @@ const reminderUtc = new Date(
 ```
 The input must include a timezone offset or be normalised to UTC. A production reminder system also needs delivery retries, reschedule/cancellation handling, idempotency and monitoring.
 
-**Executed Node.js timezone check:**
+**Node.js timestamp equivalence check:**
+
 - Input `2026-12-01T12:00:00Z` converted to `2026-12-01T12:00:00.000Z`.
 - Input `2026-12-01T17:30:00+05:30` converted to the same UTC instant: `2026-12-01T12:00:00.000Z`.
 - Subtracting two hours from both yielded the same instant (timestamp `1796119200000` milliseconds).
 
-This demonstrates equivalence for these two representations of the same instant, not the correctness of a deployed reminder service.
+This checks equivalence of two timezone-offset representations of the same instant. Separate environment tests using `TZ=UTC` and `TZ=Asia/Kolkata` were not confirmed. This does not validate a deployed reminder service.
 
 **Finding:** Specify timezone, timestamp format, storage convention, edge cases and test expectations in the prompt. Use UTC for instants and explicit local timezone conversion for display.
 
