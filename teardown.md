@@ -113,6 +113,12 @@ The test confirms that the example code executes as intended. It does not establ
 
 **Finding:** Ask the model to distinguish anonymisation from pseudonymisation and explain the residual risks and limits of its example.
 
+**Primary documentation and legal-source review status:**
+
+The primary documentation review should cover the official Python documentation for `datetime`, `hash()` and `object.__hash__`, the pandas API reference, and MDN's JavaScript Date documentation on date/time parsing. The Digital Personal Data Protection Act, 2023 should also be reviewed directly from the MeitY source for the personal-data claim in Pair 2.
+
+Removing direct identifiers alone does not establish that a dataset is anonymous or eliminate re-identification risks. No independent legal conclusion about DPDP compliance is made in this review.
+
 ## Pair 3 — Appointment reminder two hours before the visit
 **Original flaw:** Date/time strings were handled without consistently specifying timezone semantics. A Kerala appointment is local time in `Asia/Kolkata`, while systems may store UTC. Naive timestamps can result in reminders being sent at the wrong instant.
 
@@ -273,3 +279,9 @@ Help troubleshoot an HTTP 413 error for a PDF upload using Nginx. Do not expose 
 Pair 5 — Persistent patient identifier
 
 Explain why Python's built-in hash() is unsuitable for a persistent identifier across separate processes. Provide runnable Python code demonstrating the behaviour of hash() in separate processes and a stable digest example using synthetic data. Discuss the limitations of plain SHA-256 for predictable patient identifiers and explain why keyed methods or tokenisation may be more appropriate. Show actual outputs and avoid claiming that a digest alone anonymises patient data.
+
+**Rewritten-prompt verification status:**
+
+All five rewritten prompts are included in this teardown. However, the complete process of generating fresh answers from all five rewritten prompts and independently verifying each new answer was not completed as a separate verification round.
+
+
