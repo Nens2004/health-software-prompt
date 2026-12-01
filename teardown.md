@@ -140,6 +140,8 @@ Do not reproduce the actual sensitive values in this report.
 ## Pair 5 — Python patient identifier using `hash()`
 **Original flaw:** Python's built-in `hash()` is not intended as a stable persistent identifier across interpreter runs and may be randomised. It should not be used as a durable patient key.
 
+**Verification limitation:** The report explains why Python's built-in `hash()` is unsuitable for persistent identifiers, but a separate-process comparison of its actual outputs is not included here.
+
 **Illustrative stable digest:**
 ```python
 import hashlib
