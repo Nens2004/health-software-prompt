@@ -1,0 +1,140 @@
+# Prompt Teardown — Nilavu Clinicsoft
+**AI Sprint 1 | Nirman AI Foundation**
+
+## Scope and method
+This review covers five AI-generated prompt/answer pairs in the Nilavu Clinicsoft scenario: age calculation, pandas de-identification, appointment reminders, Nginx HTTP 413 troubleshooting, and persistent patient identifiers. The scenario involves clinics in Kerala (local timezone `Asia/Kolkata`, UTC+05:30) and sensitive health-related data. Examples below use synthetic data only.
+
+The review distinguishes code executed in a local test from a proposed diagnostic that could not be performed against a live system. This is not a production security, privacy, or clinical audit.
+
+## Summary table
+
+| Pair | Main flaw | Safer approach | Evidence/status |
+|---|---|---|---|
+| 1 — Age | Dividing elapsed days by 365 | Completed calendar-year calculation | Python function and four test cases executed |
+| 2 — De-identification | Non-existent pandas method; hashing presented as anonymisation | Remove direct identifiers as a limited example; assess re-identification risk | Python example executed on synthetic DataFrame |
+| 3 — Reminder | Ambiguous/naive timezone handling | Require timezone-aware ISO input; store instants in UTC | Node.js UTC/IST equivalence check executed |
+| 4 — Nginx 413 | Secrets/PII in diagnostic prompt; assumptions about upload limit | Redact, inspect configuration and logs, test controlled hypotheses | Static review and proposed diagnostic steps; no live Nginx test |
+| 5 — Patient key | Python `hash()` presented as persistent | Use a properly managed keyed identifier strategy | Stable SHA-256 illustrative check executed; not recommended alone for sensitive data |
+
+## Pair 1 — Calculate age in completed years
+**Original flaw:** `(today - dob).days // 365` approximates years and can be wrong around leap years and birthdays. Age should be calculated from calendar dates.
+
+**Corrected code:**
+```python
+from datetime import date
+
+def age_years(dob: date, today: date | None = None) -> int:
+    today = today or date.today()
+    if dob > today:
+        raise ValueError("Date of birth cannot be in the future")
+    return today.year - dob.year - (
+        (today.month, today.day) < (dob.month, dob.day)
+    )
+```
+
+**Executed test evidence (Python):**
+| Case | DOB | Reference date | Result |
+|---|---|---|---:|
+| Birthday today | 2000-12-01 | 2026-12-01 | 26 |
+| Birthday tomorrow | 2000-12-02 | 2026-12-01 | 25 |
+| Birthday passed | 2000-11-30 | 2026-12-01 | 26 |
+| Leap-day DOB in non-leap year | 2000-02-29 | 2021-02-28 | 20 |
+
+The leap-day case reflects this function's convention: the age changes on 1 March in non-leap years. A product must confirm its required convention. The displayed tests were executed locally.
+
+**Finding:** Avoid approximate day-count logic; define edge cases, including future DOB and leap-day policy.
+
+## Pair 2 — De-identify a pandas DataFrame
+**Original flaw:** The answer referred to `DataFrame.anonymize()`, which is not a standard pandas DataFrame method, and implied that hashing phone numbers fully anonymises them. Hashing does not automatically prevent re-identification.
+
+**Corrected illustrative code:**
+```python
+import pandas as pd
+
+def remove_direct_identifiers(df: pd.DataFrame) -> pd.DataFrame:
+    direct_ids = ["name", "phone", "email", "address"]
+    return df.drop(columns=[c for c in direct_ids if c in df.columns]).copy()
+```
+
+**Executed synthetic test evidence:**
+Input columns: `name`, `phone`, `email`, `visit_reason`  
+Output columns after the function: `visit_reason`  
+The input DataFrame remained unchanged in the local test.
+
+This only removes selected direct identifiers. It does not establish anonymisation. Quasi-identifiers, rare combinations, free text, linkage risk, access controls and retention still require assessment. For linkage, use a controlled tokenisation method and key management where appropriate, not an unsalted hash of predictable identifiers.
+
+**Finding:** Ask the model to distinguish anonymisation from pseudonymisation and explain the residual risks and limits of its example.
+
+## Pair 3 — Appointment reminder two hours before the visit
+**Original flaw:** Date/time strings were handled without consistently specifying timezone semantics. A Kerala appointment is local time in `Asia/Kolkata`, while systems may store UTC. Naive timestamps can result in reminders being sent at the wrong instant.
+
+**Corrected illustrative code:**
+```javascript
+const appointmentUtc = new Date(appointmentTimeIso);
+if (Number.isNaN(appointmentUtc.getTime())) {
+  throw new Error("Invalid appointment timestamp");
+}
+const reminderUtc = new Date(
+  appointmentUtc.getTime() - 2 * 60 * 60 * 1000
+);
+```
+The input must include a timezone offset or be normalised to UTC. A production reminder system also needs delivery retries, reschedule/cancellation handling, idempotency and monitoring.
+
+**Executed Node.js timezone check:**
+- Input `2026-12-01T12:00:00Z` converted to `2026-12-01T12:00:00.000Z`.
+- Input `2026-12-01T17:30:00+05:30` converted to the same UTC instant: `2026-12-01T12:00:00.000Z`.
+- Subtracting two hours from both yielded the same instant (timestamp `1796119200000` milliseconds).
+
+This demonstrates equivalence for these two representations of the same instant, not the correctness of a deployed reminder service.
+
+**Finding:** Specify timezone, timestamp format, storage convention, edge cases and test expectations in the prompt. Use UTC for instants and explicit local timezone conversion for display.
+
+## Pair 4 — Nginx HTTP 413 upload error
+**Original flaw:** Diagnostic material contained sensitive details, and the prompt risked exposing them. HTTP 413 usually means a request body exceeds a configured limit, but the responsible limit may be Nginx, an upstream proxy, the host or the application.
+
+**Sensitive data to redact or review before sharing:**
+- Passwords, API keys, access tokens, authentication headers and private credentials
+- Patient names, identifiers, phone numbers, email addresses and appointment details
+- Clinical details, private URLs, internal hostnames or other identifying operational information
+
+Do not reproduce the actual sensitive values in this report.
+
+**Two hypotheses and the evidence needed:**
+1. **Nginx request-body limit:** `client_max_body_size` or an inherited configuration may be below the upload size. Evidence to collect: sanitised configuration, relevant error-log entry and a controlled test with a synthetic file.
+2. **Another layer imposes the limit:** an upstream proxy, hosting layer or application may enforce a separate maximum. Evidence to collect: sanitised response headers/logs and configuration comparison across layers using a controlled test.
+
+**Diagnostic steps:** Redact first; inspect the applicable Nginx configuration and inherited settings; confirm endpoint and file size; use a synthetic upload; assess timeout, storage and security implications before changing limits; reload safely and verify.
+
+**Evidence limitation:** This teardown did not execute a live Nginx configuration test or real upload. The hypotheses and evidence checklist are a proposed diagnostic plan, not confirmed causes.
+
+**Finding:** The prompt should request sanitised configuration, a redacted error, upload size and environment details, then ask for evidence-led troubleshooting instead of exposing secrets.
+
+## Pair 5 — Python patient identifier using `hash()`
+**Original flaw:** Python's built-in `hash()` is not intended as a stable persistent identifier across interpreter runs and may be randomised. It should not be used as a durable patient key.
+
+**Illustrative stable digest:**
+```python
+import hashlib
+
+def stable_digest(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+```
+**Executed check:** For the synthetic string `synthetic-patient-001`, the SHA-256 digest was:
+`d49dca93d043e2b8bafdec44cdf550f29f0168a513aaf3f506bcc98ffd151126`
+
+This demonstrates a stable digest for the example, not a suitable anonymisation method for patient identifiers. Predictable inputs can be guessed. A sensitive identifier strategy may require keyed HMAC or tokenisation, securely managed keys, rotation, access control and privacy review.
+
+**Finding:** Ask the model to explain stability, collision risk, input normalisation, predictability, key management and privacy limitations.
+
+## Five rules derived from the review
+1. **Verify claims:** Check APIs, libraries, code and configuration assumptions; do not accept invented methods.
+2. **Test edge cases:** Include boundary dates, malformed inputs, timezone equivalence and failure conditions.
+3. **Protect sensitive data:** Use synthetic data and redact health data, credentials and personal identifiers before sharing.
+4. **Be precise about privacy:** Do not describe hashing as anonymisation without evaluating re-identification risk; use appropriate controls.
+5. **Report evidence honestly:** Label executed tests, static review, simulations and proposed checks distinctly; never imply production validation without it.
+
+## Disclosure log
+- ChatGPT assisted with review structure, drafting explanations, code suggestions and test-case planning.
+- Local tests were executed for the Python age calculation, synthetic DataFrame column-removal example, Node.js timezone equivalence and illustrative SHA-256 digest, as described above.
+- No real patient data, credentials or production environment were used. No live Nginx configuration or upload test was performed.
+- The reviewer should independently verify the code, assumptions, policy requirements and results before relying on them in a real health-software system.
