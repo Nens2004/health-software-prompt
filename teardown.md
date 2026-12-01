@@ -11,7 +11,7 @@ The review distinguishes code executed in a local test from a proposed diagnosti
 | Pair | Main flaw | Safer approach | Evidence/status |
 |---|---|---|---|
 | 1 — Age | Dividing elapsed days by 365 | Completed calendar-year calculation | Python function and four test cases executed |
-| 2 — De-identification | Non-existent pandas method; hashing presented as anonymisation | Remove direct identifiers as a limited example; assess re-identification risk | Corrected synthetic DataFrame code executed in Google Colab; 5 rows retained and 2 direct-identifier columns removed. Original df.anonymize() verification still pending |
+| 2 — De-identification | Non-existent pandas method; hashing presented as anonymisation | Remove direct identifiers as a limited example; assess re-identification risk | Original `df.anonymize()` error and corrected synthetic DataFrame code executed in Google Colab; 5 rows retained and 2 direct-identifier columns removed |
 | 3 — Reminder | Ambiguous/naive timezone handling | Require timezone-aware ISO input; store instants in UTC | Node.js timezone-offset equivalence check and three boundary tests executed under both TZ=UTC and TZ=Asia/Kolkata; all six environment/test combinations produced consistent results.|
 | 4 — Nginx 413 | Secrets/PII in diagnostic prompt; assumptions about upload limit | Redact, inspect configuration and logs, test controlled hypotheses | Static review and proposed diagnostic steps; no live Nginx test |
 | 5 — Patient key | Python `hash()` presented as persistent | Use a properly managed keyed identifier strategy | Stable SHA-256 illustrative check executed; not recommended alone for sensitive data |
@@ -236,7 +236,7 @@ This demonstrates a stable digest for the example, not a suitable anonymisation 
 
 ## Disclosure log
 - ChatGPT assisted with review structure, drafting explanations, code suggestions and test-case planning.
-- Local tests were executed for the Python age calculation, corrected synthetic pandas DataFrame example, Node.js timezone equivalence and boundary tests, separate-process Python `hash()` comparison, and illustrative SHA-256 digest, as described in the respective sections.
+- Local tests were executed for the Python age calculation, original and corrected synthetic pandas DataFrame examples, Node.js timezone equivalence and boundary tests, separate-process Python hash() comparison, and illustrative SHA-256 digest, as described in the respective sections.
 - No real patient data, credentials or production environment were used. No live Nginx configuration or upload test was performed.
 - The reviewer should independently verify the code, assumptions, policy requirements and results before relying on them in a real health-software system.
 
