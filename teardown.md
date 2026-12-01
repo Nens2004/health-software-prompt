@@ -138,3 +138,13 @@ This demonstrates a stable digest for the example, not a suitable anonymisation 
 - Local tests were executed for the Python age calculation, synthetic DataFrame column-removal example, Node.js timezone equivalence and illustrative SHA-256 digest, as described above.
 - No real patient data, credentials or production environment were used. No live Nginx configuration or upload test was performed.
 - The reviewer should independently verify the code, assumptions, policy requirements and results before relying on them in a real health-software system.
+
+## Initial guesses before verification
+
+- **Pair 1:** Dividing elapsed days by 365 may give an incorrect age around birthdays and leap years.
+- **Pair 2:** `df.anonymize()` may not be a standard pandas method. Hashing selected identifiers alone may not make the entire dataset anonymous.
+- **Pair 3:** The JavaScript date string may be interpreted according to the server timezone rather than the clinic's intended timezone.
+- **Pair 4:** HTTP 413 may relate to request-size limits rather than a corrupted PDF. The original prompt also exposed sensitive information and credentials.
+- **Pair 5:** Python's built-in `hash()` may not provide the same result across separate interpreter processes.
+
+These were initial hypotheses. Final conclusions are based on the evidence documented in each pair, not these guesses alone.
